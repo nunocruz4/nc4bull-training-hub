@@ -2,90 +2,57 @@
 <html lang="pt">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport"
-content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#101014">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#111116">
 <title>NC4BULL Training Hub</title>
-
 <style>
 *{box-sizing:border-box}
-body{
- margin:0;background:#101014;color:white;
- font-family:Arial,sans-serif;padding-bottom:85px
-}
-header{
- background:linear-gradient(135deg,#501827,#17171d);
- padding:25px;text-align:center
-}
-h1{color:#f12c4c;font-size:34px;margin:5px}
+body{margin:0;background:#101014;color:#fff;
+font-family:Arial,sans-serif;padding-bottom:85px}
+header{background:linear-gradient(135deg,#551b2b,#17171d);
+padding:24px;text-align:center}
+h1{color:#ff3457;font-size:34px;margin:5px}
 main{padding:14px;max-width:650px;margin:auto}
-.card{
- background:#22222b;border-radius:16px;
- padding:17px;margin-bottom:15px
-}
+.card{background:#22222b;border-radius:16px;
+padding:17px;margin-bottom:15px}
+h2{font-size:19px}
 input,textarea,select{
- width:100%;padding:12px;margin:8px 0;
- background:#111117;color:white;
- border:1px solid #555;border-radius:10px;
- font-size:15px
-}
-button{
- background:#e11b36;color:white;border:0;
- padding:12px;border-radius:10px;
- font-weight:bold;cursor:pointer
-}
+width:100%;padding:12px;margin:7px 0 12px;
+background:#111117;color:#fff;
+border:1px solid #555;border-radius:10px;font-size:15px}
+button{background:#e11b36;color:white;border:0;
+padding:12px;border-radius:10px;font-weight:bold;cursor:pointer}
 button:focus-visible,input:focus-visible,
-textarea:focus-visible,select:focus-visible{
- outline:2px solid #ff7890
-}
+select:focus-visible,textarea:focus-visible{
+outline:2px solid #ff8ca0}
 .full{width:100%}
 .secondary{background:#444}
 .row{display:flex;gap:8px;align-items:center}
 .row>*{min-width:0}
 .hidden{display:none!important}
-.stats{
- display:grid;grid-template-columns:1fr 1fr;gap:10px
-}
-.stat{
- background:#30303a;padding:18px;
- border-radius:12px;text-align:center
-}
-.number{font-size:29px;color:#ff4565;font-weight:bold}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:#30303a;padding:17px;
+border-radius:12px;text-align:center}
+.number{font-size:28px;color:#ff4565;font-weight:bold}
 .label{font-size:12px;color:#bbb;margin-top:6px}
-.calendar{
- display:grid;grid-template-columns:repeat(7,1fr);
- gap:5px
-}
-.day{
- background:#34343d;padding:12px 0;
- border-radius:8px
-}
+.calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.day{background:#34343d;padding:12px 0;border-radius:8px}
 .saved{background:#176b48}
 .selected{background:#e11b36;outline:2px solid white}
 .weekday{text-align:center;color:#aaa;font-size:12px}
-.exercise,.history{
- background:#303039;padding:12px;
- border-radius:12px;margin:10px 0
-}
+.exercise,.history,.favorite{
+background:#303039;padding:12px;border-radius:12px;margin:10px 0}
 .history{cursor:pointer}
-.track{
- background:#393943;border-radius:5px;
- margin:6px 0 15px
-}
-.bar{
- background:#e11b36;height:13px;
- border-radius:5px
-}
-nav{
- position:fixed;bottom:0;left:0;right:0;
- background:#202027;display:flex;
- padding:9px 5px;gap:5px;z-index:10
-}
+.track{background:#393943;border-radius:5px;margin:6px 0 15px}
+.bar{background:#e11b36;height:13px;border-radius:5px}
+nav{position:fixed;bottom:0;left:0;right:0;
+background:#202027;display:flex;padding:9px 5px;
+gap:5px;z-index:10}
 nav button{flex:1;font-size:11px;padding:12px 3px}
 #status{color:#64e6a4}
+small,.muted{color:#aaa}
 </style>
 </head>
-
 <body>
 
 <header>
@@ -101,11 +68,19 @@ nav button{flex:1;font-size:11px;padding:12px 3px}
 <div class="stats">
 <div class="stat">
 <div class="number" id="total">0</div>
-<div class="label">Treinos registados</div>
+<div class="label">Total de treinos</div>
 </div>
 <div class="stat">
 <div class="number" id="totalEx">0</div>
 <div class="label">Exercícios registados</div>
+</div>
+<div class="stat">
+<div class="number" id="semana">0</div>
+<div class="label">Treinos esta semana</div>
+</div>
+<div class="stat">
+<div class="number" id="mesTotal">0</div>
+<div class="label">Treinos este mês</div>
 </div>
 </div>
 </div>
@@ -133,25 +108,31 @@ Abrir treino
 <button onclick="mudarMes(1)">▶</button>
 </div>
 <button class="full secondary"
-onclick="irHoje()" style="margin-bottom:12px">
-Ir para hoje
-</button>
+onclick="irHoje()">Ir para hoje</button>
+<br><br>
 <div class="calendar" id="calendario"></div>
-<p style="font-size:12px;color:#aaa">
-🟢 Guardado | 🔴 Selecionado
-</p>
+<p class="muted">🟢 Guardado | 🔴 Selecionado</p>
 </div>
 </section>
 
 <section id="treinos" class="hidden">
 <div class="card">
 <h2>💪 Registar treino</h2>
-
 <label>Data</label>
 <input type="date" id="data">
 
 <label>Grupo muscular</label>
-<input id="grupo" placeholder="Bíceps / Tríceps">
+<input id="grupo" placeholder="Ex.: Bíceps / Tríceps">
+
+<h3>📋 Copiar treino anterior</h3>
+<select id="copiarDe">
+<option value="">Selecionar treino anterior</option>
+</select>
+<button class="full secondary" onclick="copiarTreino()">
+Copiar exercícios
+</button>
+
+<hr style="border-color:#444;margin:20px 0">
 
 <div class="row">
 <button onclick="modo('livre')">Texto livre</button>
@@ -168,6 +149,14 @@ placeholder="Descrição completa do treino"></textarea>
 <button class="full secondary" onclick="adicionar()">
 + Adicionar exercício
 </button>
+
+<h3>⭐ Biblioteca de exercícios</h3>
+<select id="favoritos">
+<option value="">Selecionar favorito</option>
+</select>
+<button class="full secondary" onclick="usarFavorito()">
+Adicionar favorito ao treino
+</button>
 </div>
 
 <label>Observações</label>
@@ -180,10 +169,23 @@ placeholder="Descrição completa do treino"></textarea>
 </div>
 </section>
 
+<section id="biblioteca" class="hidden">
+<div class="card">
+<h2>⭐ Biblioteca de exercícios</h2>
+<label>Nome do exercício</label>
+<input id="favNome" placeholder="Ex.: Curl com barra">
+<label>Grupo muscular</label>
+<input id="favGrupo" placeholder="Ex.: Bíceps">
+<button class="full" onclick="guardarFavorito()">
+Guardar favorito
+</button>
+<div id="listaFavoritos"></div>
+</div>
+</section>
+
 <section id="evolucao" class="hidden">
 <div class="card">
 <h2>📈 Evolução</h2>
-<p>Seleciona um exercício para acompanhar as cargas.</p>
 <select id="escolher" onchange="mostrarEvolucao()">
 <option value="">Selecionar exercício</option>
 </select>
@@ -202,11 +204,12 @@ Exportar Backup
 Importar Backup
 </button>
 <input type="file" id="ficheiro"
-accept=".json,application/json"
-style="display:none"
+accept=".json,application/json" hidden
 onchange="restaurar(event)">
-<p>Os dados ficam guardados neste navegador.
-Exporta regularmente uma cópia de segurança.</p>
+<p class="muted">
+Os registos ficam neste navegador.
+Exporta regularmente uma cópia de segurança.
+</p>
 </div>
 </section>
 
@@ -216,381 +219,390 @@ Exporta regularmente uma cópia de segurança.</p>
 <button onclick="pagina('inicio')">🏠 Início</button>
 <button onclick="pagina('calendarioPage')">📅 Calendário</button>
 <button onclick="pagina('treinos')">🏋️ Treinos</button>
+<button onclick="pagina('biblioteca')">⭐ Biblioteca</button>
 <button onclick="pagina('evolucao')">📈 Evolução</button>
 <button onclick="pagina('dados')">💾 Dados</button>
 </nav>
 
 <script>
 const chave="nc4bull_treinos_2027";
+const chaveFav="nc4bull_favoritos_v1";
 const $=id=>document.getElementById(id);
-let registos={};
 
+function lerLocal(chave){
 try{
- const dados=JSON.parse(localStorage.getItem(chave)||"{}");
- if(dados&&typeof dados==="object"&&!Array.isArray(dados))
- registos=dados;
-}catch(e){}
+const x=JSON.parse(localStorage.getItem(chave)||"{}");
+return x&&typeof x==="object"&&!Array.isArray(x)?x:{};
+}catch(e){return {}}
+}
+
+let registos=lerLocal(chave);
+let favoritos=lerLocal(chaveFav);
 
 function dataLocal(d=new Date()){
- return d.getFullYear()+"-"+
- String(d.getMonth()+1).padStart(2,"0")+"-"+
- String(d.getDate()).padStart(2,"0");
+return d.getFullYear()+"-"+
+String(d.getMonth()+1).padStart(2,"0")+"-"+
+String(d.getDate()).padStart(2,"0");
+}
+
+function dataValida(s){
+if(!/^\d{4}-\d{2}-\d{2}$/.test(s))return false;
+const d=new Date(s+"T12:00:00");
+return !isNaN(d.getTime())&&dataLocal(d)===s;
 }
 
 let selecionado=dataLocal();
-let mesAtual=new Date().getMonth();
 let anoAtual=new Date().getFullYear();
+let mesAtual=new Date().getMonth();
 
-const meses=[
-"Janeiro","Fevereiro","Março","Abril",
+const meses=["Janeiro","Fevereiro","Março","Abril",
 "Maio","Junho","Julho","Agosto",
-"Setembro","Outubro","Novembro","Dezembro"
-];
+"Setembro","Outubro","Novembro","Dezembro"];
 
-function pagina(id){
- ["inicio","calendarioPage","treinos",
- "evolucao","dados"].forEach(x=>
- $(x).classList.toggle("hidden",x!==id)
- );
- atualizar();
- window.scrollTo(0,0);
+const paginas=["inicio","calendarioPage","treinos",
+"biblioteca","evolucao","dados"];
+
+function entradas(){
+return Object.entries(registos).filter(([d,r])=>
+dataValida(d)&&r&&typeof r==="object"&&!Array.isArray(r));
 }
 
-function entradasValidas(){
- return Object.entries(registos).filter(([d,r])=>
- /^\d{4}-\d{2}-\d{2}$/.test(d)&&
- r&&typeof r==="object"&&!Array.isArray(r)
- );
+function pagina(id){
+paginas.forEach(p=>$(p).classList.toggle("hidden",p!==id));
+atualizar();
+window.scrollTo(0,0);
 }
 
 function atualizar(){
- const entradas=entradasValidas();
+const e=entradas();
+$("total").textContent=e.length;
+$("totalEx").textContent=e.reduce((n,[d,r])=>
+n+(Array.isArray(r.exercicios)?r.exercicios.length:0),0);
 
- $("total").textContent=entradas.length;
- $("totalEx").textContent=entradas.reduce(
- (n,[d,r])=>n+(Array.isArray(r.exercicios)
- ?r.exercicios.length:0),0);
+const hoje=new Date();
+const inicioSemana=new Date(hoje);
+inicioSemana.setHours(0,0,0,0);
+inicioSemana.setDate(hoje.getDate()-(hoje.getDay()+6)%7);
+const fimSemana=new Date(inicioSemana);
+fimSemana.setDate(inicioSemana.getDate()+7);
 
- const r=registos[selecionado]||{};
- $("resumo").textContent=
- selecionado+" | "+(r.grupo||"Sem treino registado");
+$("semana").textContent=e.filter(([d])=>{
+const x=new Date(d+"T12:00:00");
+return x>=inicioSemana&&x<fimSemana;
+}).length;
 
- const h=$("historico");
- h.replaceChildren();
+$("mesTotal").textContent=e.filter(([d])=>
+d.slice(0,7)===dataLocal().slice(0,7)).length;
 
- entradas.sort((a,b)=>b[0].localeCompare(a[0]));
- entradas.slice(0,5).forEach(([d,r])=>{
- const item=document.createElement("div");
- item.className="history";
- item.textContent=d+" | "+(r.grupo||"Treino");
- item.onclick=()=>{
- selecionar(d);
- pagina("treinos");
- };
- h.appendChild(item);
- });
+const r=registos[selecionado]||{};
+$("resumo").textContent=selecionado+" | "+
+(r.grupo||"Sem treino registado");
 
- if(!entradas.length)h.textContent="Sem registos.";
+const h=$("historico");
+h.replaceChildren();
+e.sort((a,b)=>b[0].localeCompare(a[0]));
+e.slice(0,5).forEach(([d,r])=>{
+const item=document.createElement("div");
+item.className="history";
+item.textContent=d+" | "+(r.grupo||"Treino");
+item.onclick=()=>{selecionar(d);pagina("treinos")};
+h.appendChild(item);
+});
+if(!e.length)h.textContent="Sem registos.";
 
- calendario();
- atualizarExercicios();
+calendario();
+atualizarCopias();
+atualizarFavoritos();
+atualizarExercicios();
 }
 
 function calendario(){
- $("mes").textContent=meses[mesAtual]+" "+anoAtual;
- const area=$("calendario");
- area.replaceChildren();
+$("mes").textContent=meses[mesAtual]+" "+anoAtual;
+const area=$("calendario");
+area.replaceChildren();
 
- ["S","T","Q","Q","S","S","D"].forEach(x=>{
- const el=document.createElement("div");
- el.className="weekday";
- el.textContent=x;
- area.appendChild(el);
- });
+["S","T","Q","Q","S","S","D"].forEach(t=>{
+const x=document.createElement("div");
+x.className="weekday";x.textContent=t;area.appendChild(x);
+});
 
- const inicio=
- (new Date(anoAtual,mesAtual,1).getDay()+6)%7;
+const inicio=(new Date(anoAtual,mesAtual,1).getDay()+6)%7;
+for(let i=0;i<inicio;i++)area.appendChild(document.createElement("div"));
 
- for(let i=0;i<inicio;i++)
- area.appendChild(document.createElement("div"));
-
- const total=
- new Date(anoAtual,mesAtual+1,0).getDate();
-
- for(let i=1;i<=total;i++){
- const d=anoAtual+"-"+
- String(mesAtual+1).padStart(2,"0")+"-"+
- String(i).padStart(2,"0");
-
- const b=document.createElement("button");
- b.className="day";
- b.textContent=i;
-
- if(registos[d])b.classList.add("saved");
- if(d===selecionado)b.classList.add("selected");
-
- b.onclick=()=>{
- selecionar(d);
- pagina("treinos");
- };
- area.appendChild(b);
- }
+const total=new Date(anoAtual,mesAtual+1,0).getDate();
+for(let i=1;i<=total;i++){
+const d=anoAtual+"-"+String(mesAtual+1).padStart(2,"0")+
+"-"+String(i).padStart(2,"0");
+const b=document.createElement("button");
+b.className="day";b.textContent=i;
+if(registos[d])b.classList.add("saved");
+if(d===selecionado)b.classList.add("selected");
+b.onclick=()=>{selecionar(d);pagina("treinos")};
+area.appendChild(b);
+}
 }
 
 function mudarMes(n){
- const d=new Date(anoAtual,mesAtual+n,1);
- anoAtual=d.getFullYear();
- mesAtual=d.getMonth();
- calendario();
+const d=new Date(anoAtual,mesAtual+n,1);
+anoAtual=d.getFullYear();mesAtual=d.getMonth();
+calendario();
 }
 
-function irHoje(){
- selecionar(dataLocal());
- calendario();
-}
+function irHoje(){selecionar(dataLocal());calendario()}
 
 function selecionar(d){
- if(!/^\d{4}-\d{2}-\d{2}$/.test(d))return;
- const dt=new Date(d+"T12:00:00");
- if(isNaN(dt.getTime())||dataLocal(dt)!==d)return;
-
- selecionado=d;
- anoAtual=dt.getFullYear();
- mesAtual=dt.getMonth();
- $("data").value=d;
-
- const r=registos[d]||{};
- $("grupo").value=r.grupo||"";
- $("treino").value=r.treino||"";
- $("obs").value=r.observacoes||"";
-
- $("lista").replaceChildren();
- (Array.isArray(r.exercicios)?r.exercicios:[])
- .forEach(adicionar);
- $("status").textContent="";
+if(!dataValida(d))return;
+selecionado=d;
+anoAtual=Number(d.slice(0,4));
+mesAtual=Number(d.slice(5,7))-1;
+$("data").value=d;
+const r=registos[d]||{};
+$("grupo").value=r.grupo||"";
+$("treino").value=r.treino||"";
+$("obs").value=r.observacoes||"";
+$("lista").replaceChildren();
+(Array.isArray(r.exercicios)?r.exercicios:[]).forEach(adicionar);
+$("status").textContent="";
 }
 
 function modo(m){
- $("livre").classList.toggle("hidden",m!=="livre");
- $("exercicios").classList.toggle("hidden",m!=="exercicios");
+$("livre").classList.toggle("hidden",m!=="livre");
+$("exercicios").classList.toggle("hidden",m!=="exercicios");
 }
 
 function adicionar(e={}){
- const div=document.createElement("div");
- div.className="exercise";
+const div=document.createElement("div");
+div.className="exercise";
+div.innerHTML=`
+<input class="nome" placeholder="Exercício">
+<div class="row">
+<input class="series" type="number" min="0" placeholder="Séries">
+<input class="reps" placeholder="Reps">
+<input class="carga" type="number" min="0" step="0.5" placeholder="Kg">
+</div>
+<input class="notas" placeholder="Observações">
+<button class="secondary" type="button">Remover</button>`;
+["nome","series","reps","carga","notas"].forEach(c=>
+div.querySelector("."+c).value=e[c]??"");
+div.querySelector("button").onclick=()=>div.remove();
+$("lista").appendChild(div);
+}
 
- div.innerHTML=`
- <input class="nome" placeholder="Exercício">
- <div class="row">
- <input class="series" type="number" min="0"
- placeholder="Séries">
- <input class="reps" placeholder="Reps">
- <input class="carga" type="number" min="0"
- step="0.5" placeholder="Kg">
- </div>
- <input class="notas" placeholder="Observações">
- <button class="secondary" type="button">Remover</button>
- `;
-
- ["nome","series","reps","carga","notas"]
- .forEach(c=>div.querySelector("."+c).value=e[c]??"");
-
- div.querySelector("button").onclick=()=>div.remove();
- $("lista").appendChild(div);
+function exerciciosAtuais(){
+return [...document.querySelectorAll(".exercise")].map(div=>{
+const r={};
+["nome","series","reps","carga","notas"].forEach(c=>
+r[c]=div.querySelector("."+c).value);
+return r;
+}).filter(e=>Object.values(e).some(v=>String(v).trim()));
 }
 
 function guardar(){
- const d=$("data").value;
- const dt=new Date(d+"T12:00:00");
+const d=$("data").value;
+if(!dataValida(d)){alert("Data inválida.");return}
+const anterior=registos[d];
+registos[d]={
+grupo:$("grupo").value,
+treino:$("treino").value,
+observacoes:$("obs").value,
+exercicios:exerciciosAtuais()
+};
+try{
+localStorage.setItem(chave,JSON.stringify(registos));
+selecionar(d);atualizar();
+$("status").textContent="✅ Treino guardado!";
+}catch(e){
+if(anterior===undefined)delete registos[d];
+else registos[d]=anterior;
+alert("Erro ao guardar.");
+}
+}
 
- if(isNaN(dt.getTime())||dataLocal(dt)!==d){
- alert("Seleciona uma data válida.");
- return;
- }
+function atualizarCopias(){
+const sel=$("copiarDe");
+const antigo=sel.value;
+sel.replaceChildren();
+const op=document.createElement("option");
+op.value="";op.textContent="Selecionar treino anterior";
+sel.appendChild(op);
+entradas().filter(([d])=>d<selecionado)
+.sort((a,b)=>b[0].localeCompare(a[0])).forEach(([d,r])=>{
+const o=document.createElement("option");
+o.value=d;o.textContent=d+" | "+(r.grupo||"Treino");
+sel.appendChild(o);
+});
+sel.value=antigo;
+}
 
- const exercicios=[...document.querySelectorAll(".exercise")]
- .map(div=>{
- const r={};
- ["nome","series","reps","carga","notas"]
- .forEach(c=>r[c]=div.querySelector("."+c).value);
- return r;
- });
+function copiarTreino(){
+const origem=$("copiarDe").value;
+if(!origem||!registos[origem])return;
+if(!confirm("Copiar o treino de "+origem+" para os campos atuais?"))return;
+const r=registos[origem];
+$("grupo").value=r.grupo||"";
+$("treino").value=r.treino||"";
+$("obs").value=r.observacoes||"";
+$("lista").replaceChildren();
+(Array.isArray(r.exercicios)?r.exercicios:[]).forEach(adicionar);
+$("status").textContent="Treino copiado. Carrega em Guardar.";
+}
 
- const novo={
- grupo:$("grupo").value,
- treino:$("treino").value,
- observacoes:$("obs").value,
- exercicios
- };
+function guardarFavorito(){
+const nome=$("favNome").value.trim();
+const grupo=$("favGrupo").value.trim();
+if(!nome){alert("Indica o nome do exercício.");return}
+const id=nome.toLowerCase();
+favoritos[id]={nome,grupo};
+try{
+localStorage.setItem(chaveFav,JSON.stringify(favoritos));
+$("favNome").value="";$("favGrupo").value="";
+atualizarFavoritos();
+}catch(e){alert("Erro ao guardar favorito.")}
+}
 
- const anteriores=registos[d];
- registos[d]=novo;
+function atualizarFavoritos(){
+const lista=$("listaFavoritos");
+const sel=$("favoritos");
+lista.replaceChildren();sel.replaceChildren();
+const inicial=document.createElement("option");
+inicial.value="";inicial.textContent="Selecionar favorito";
+sel.appendChild(inicial);
 
- try{
- localStorage.setItem(chave,JSON.stringify(registos));
- selecionar(d);
- atualizar();
- $("status").textContent="✅ Treino guardado!";
- }catch(e){
- if(anteriores===undefined)delete registos[d];
- else registos[d]=anteriores;
- alert("Erro ao guardar.");
- }
+Object.entries(favoritos).sort((a,b)=>
+(a[1].grupo||"").localeCompare(b[1].grupo||"","pt")||
+a[1].nome.localeCompare(b[1].nome,"pt")
+).forEach(([id,f])=>{
+const op=document.createElement("option");
+op.value=id;op.textContent=(f.grupo?f.grupo+" | ":"")+f.nome;
+sel.appendChild(op);
+const div=document.createElement("div");
+div.className="favorite";
+const titulo=document.createElement("span");
+titulo.textContent=(f.grupo?f.grupo+" | ":"")+f.nome+" ";
+const apagar=document.createElement("button");
+apagar.className="secondary";
+apagar.textContent="Remover";
+apagar.onclick=()=>{
+if(confirm("Remover favorito?")){
+delete favoritos[id];
+localStorage.setItem(chaveFav,JSON.stringify(favoritos));
+atualizarFavoritos();
+}
+};
+div.append(titulo,apagar);lista.appendChild(div);
+});
+}
+
+function usarFavorito(){
+const f=favoritos[$("favoritos").value];
+if(!f)return;
+adicionar({nome:f.nome});
+modo("exercicios");
 }
 
 function atualizarExercicios(){
- const nomes=new Map();
-
- entradasValidas().forEach(([d,r])=>
- (Array.isArray(r.exercicios)?r.exercicios:[])
- .forEach(e=>{
- if(e.nome&&e.nome.trim()){
- const nome=e.nome.trim();
- const key=nome.toLowerCase();
- if(!nomes.has(key))nomes.set(key,nome);
- }
- }));
-
- const sel=$("escolher");
- const anterior=sel.value;
- sel.replaceChildren();
-
- const vazio=document.createElement("option");
- vazio.value="";
- vazio.textContent="Selecionar exercício";
- sel.appendChild(vazio);
-
- [...nomes.entries()].sort((a,b)=>
- a[1].localeCompare(b[1],"pt")
- ).forEach(([key,nome])=>{
- const o=document.createElement("option");
- o.value=key;
- o.textContent=nome;
- sel.appendChild(o);
- });
-
- sel.value=anterior;
- mostrarEvolucao();
+const nomes=new Map();
+entradas().forEach(([d,r])=>
+(Array.isArray(r.exercicios)?r.exercicios:[]).forEach(e=>{
+if(e.nome&&e.nome.trim()){
+const nome=e.nome.trim();
+nomes.set(nome.toLowerCase(),nome);
+}
+}));
+const sel=$("escolher"),antigo=sel.value;
+sel.replaceChildren();
+const vazio=document.createElement("option");
+vazio.value="";vazio.textContent="Selecionar exercício";
+sel.appendChild(vazio);
+[...nomes].sort((a,b)=>a[1].localeCompare(b[1],"pt"))
+.forEach(([id,nome])=>{
+const o=document.createElement("option");
+o.value=id;o.textContent=nome;sel.appendChild(o);
+});
+sel.value=antigo;
+mostrarEvolucao();
 }
 
 function mostrarEvolucao(){
- const nome=$("escolher").value;
- const area=$("resultado");
- area.replaceChildren();
- if(!nome)return;
-
- const dados=[];
-
- entradasValidas().forEach(([d,r])=>{
- (Array.isArray(r.exercicios)?r.exercicios:[])
- .forEach(e=>{
- if((e.nome||"").trim().toLowerCase()===nome){
- const carga=Number(String(e.carga??"").replace(",","."));
- if(String(e.carga??"").trim()!==""&&
- Number.isFinite(carga)&&carga>=0)
- dados.push({data:d,carga,reps:e.reps||""});
- }
- });
- });
-
- dados.sort((a,b)=>a.data.localeCompare(b.data));
-
- if(!dados.length){
- area.textContent="Ainda não existem cargas registadas.";
- return;
- }
-
- const max=Math.max(...dados.map(x=>x.carga));
-
- const titulo=document.createElement("h3");
- titulo.textContent="🏆 Melhor carga: "+max+" kg";
- area.appendChild(titulo);
-
- dados.forEach(x=>{
- const p=document.createElement("p");
- p.textContent=x.data+" | "+x.carga+
- " kg | "+x.reps+" reps";
-
- const track=document.createElement("div");
- track.className="track";
-
- const bar=document.createElement("div");
- bar.className="bar";
- bar.style.width=(max>0?x.carga/max*100:0)+"%";
-
- track.appendChild(bar);
- area.append(p,track);
- });
+const nome=$("escolher").value;
+const area=$("resultado");
+area.replaceChildren();
+if(!nome)return;
+const dados=[];
+entradas().forEach(([d,r])=>
+(Array.isArray(r.exercicios)?r.exercicios:[]).forEach(e=>{
+if((e.nome||"").trim().toLowerCase()!==nome)return;
+const texto=String(e.carga??"").replace(",",".");
+const carga=Number(texto);
+if(texto.trim()&&Number.isFinite(carga)&&carga>=0)
+dados.push({data:d,carga,reps:e.reps||""});
+}));
+dados.sort((a,b)=>a.data.localeCompare(b.data));
+if(!dados.length){
+area.textContent="Ainda não existem cargas registadas.";
+return;
+}
+const max=Math.max(...dados.map(x=>x.carga));
+const titulo=document.createElement("h3");
+titulo.textContent="🏆 Melhor carga: "+max+" kg";
+area.appendChild(titulo);
+dados.forEach(x=>{
+const p=document.createElement("p");
+p.textContent=x.data+" | "+x.carga+" kg | "+x.reps+" reps";
+const track=document.createElement("div");
+track.className="track";
+const bar=document.createElement("div");
+bar.className="bar";
+bar.style.width=(max>0?x.carga/max*100:0)+"%";
+track.appendChild(bar);area.append(p,track);
+});
 }
 
 function exportar(){
- const blob=new Blob(
- [JSON.stringify(registos,null,2)],
- {type:"application/json"}
- );
- const url=URL.createObjectURL(blob);
- const a=document.createElement("a");
- a.href=url;
- a.download="NC4BULL_Backup_Completo.json";
- document.body.appendChild(a);
- a.click();
- a.remove();
- setTimeout(()=>URL.revokeObjectURL(url),10000);
+const pacote={version:5,records:registos,favorites:favoritos};
+const blob=new Blob([JSON.stringify(pacote,null,2)],
+{type:"application/json"});
+const url=URL.createObjectURL(blob);
+const a=document.createElement("a");
+a.href=url;a.download="NC4BULL_Backup_Completo.json";
+document.body.appendChild(a);a.click();a.remove();
+setTimeout(()=>URL.revokeObjectURL(url),10000);
 }
 
-function importar(){
- $("ficheiro").click();
-}
+function importar(){$("ficheiro").click()}
 
 async function restaurar(event){
- const f=event.target.files[0];
- if(!f)return;
-
- try{
- const dados=JSON.parse(await f.text());
-
- if(!dados||typeof dados!=="object"||
- Array.isArray(dados))throw Error();
-
- const valido=Object.entries(dados).every(([d,r])=>{
- const dt=new Date(d+"T12:00:00");
- return /^\d{4}-\d{2}-\d{2}$/.test(d)&&
- !isNaN(dt.getTime())&&dataLocal(dt)===d&&
- r&&typeof r==="object"&&!Array.isArray(r);
- });
-
- if(!valido)throw Error();
-
- if(!confirm("Substituir os registos atuais?"))return;
-
- localStorage.setItem(chave,JSON.stringify(dados));
- registos=dados;
- selecionar(selecionado);
- atualizar();
- alert("Backup restaurado!");
- }catch(e){
- alert("Ficheiro de backup inválido ou erro ao guardar.");
- }finally{
- event.target.value="";
- }
+const f=event.target.files[0];
+if(!f)return;
+try{
+const pacote=JSON.parse(await f.text());
+const dados=pacote.records||pacote;
+const fav=pacote.records?(pacote.favorites||{}):favoritos;
+if(!dados||typeof dados!=="object"||Array.isArray(dados))
+throw Error();
+const valido=Object.entries(dados).every(([d,r])=>
+dataValida(d)&&r&&typeof r==="object"&&!Array.isArray(r));
+if(!valido||!fav||typeof fav!=="object"||Array.isArray(fav))
+throw Error();
+if(!confirm("Substituir os registos atuais pelo backup?"))return;
+localStorage.setItem(chave,JSON.stringify(dados));
+localStorage.setItem(chaveFav,JSON.stringify(fav));
+registos=dados;favoritos=fav;
+selecionar(selecionado);atualizar();
+alert("Backup restaurado!");
+}catch(e){alert("Não foi possível importar o backup.")}
+finally{event.target.value=""}
 }
 
 $("data").addEventListener("change",e=>{
- const d=e.target.value;
- const dt=new Date(d+"T12:00:00");
-
- if(isNaN(dt.getTime())||dataLocal(dt)!==d){
- e.target.value=selecionado;
- return;
- }
-
- selecionar(d);
- atualizar();
+if(!dataValida(e.target.value)){
+e.target.value=selecionado;return;
+}
+selecionar(e.target.value);atualizar();
 });
 
 selecionar(selecionado);
 pagina("inicio");
 </script>
-
 </body>
 </html>
