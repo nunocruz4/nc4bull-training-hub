@@ -604,5 +604,151 @@ selecionar(e.target.value);atualizar();
 selecionar(selecionado);
 pagina("inicio");
 </script>
+ <style>
+/* NC4BULL PREMIUM THEME */
+
+:root {
+  --nc-red: #e11b36;
+  --nc-red-light: #ff4965;
+  --nc-bg: #0b0b10;
+  --nc-card: #1b1b24;
+  --nc-border: #353541;
+}
+
+body {
+  background: var(--nc-bg);
+  color: #f5f5f7;
+  font-family: Arial, sans-serif;
+}
+
+header {
+  background:
+    radial-gradient(
+      circle at top,
+      #661c30 0%,
+      #26131c 45%,
+      #101014 100%
+    );
+  padding: 35px 20px;
+  border-bottom: 2px solid var(--nc-red);
+}
+
+header h1 {
+  font-size: 42px;
+  font-weight: 900;
+  letter-spacing: 3px;
+  color: white;
+  text-shadow: 0 0 22px #e11b3666;
+}
+
+header div {
+  color: var(--nc-red-light);
+  font-size: 12px;
+  letter-spacing: 4px;
+  font-weight: bold;
+}
+
+.card {
+  background: var(--nc-card);
+  border: 1px solid var(--nc-border);
+  border-radius: 20px;
+  padding: 20px;
+  box-shadow: 0 8px 25px #00000040;
+}
+
+h2 {
+  font-size: 20px;
+  letter-spacing: 0.3px;
+}
+
+.stat {
+  background: linear-gradient(
+    145deg,
+    #30303b,
+    #1b1b24
+  );
+  border: 1px solid #45404a;
+  border-radius: 16px;
+}
+
+.number {
+  font-size: 34px;
+  color: var(--nc-red-light);
+  font-weight: 900;
+}
+
+button {
+  transition:
+    background 0.2s,
+    transform 0.2s;
+}
+
+button:active {
+  transform: scale(0.97);
+}
+
+input,
+textarea,
+select {
+  background: #121219;
+  border: 1px solid #454550;
+  border-radius: 12px;
+}
+
+input:focus,
+textarea:focus,
+select:focus {
+  outline: 2px solid var(--nc-red);
+  border-color: var(--nc-red);
+}
+
+.exercise,
+.history,
+.favorite {
+  background: #292932;
+  border: 1px solid #3a3a45;
+  border-radius: 14px;
+}
+
+nav {
+  background: #181820;
+  border-top: 1px solid #383842;
+  padding: 10px 5px;
+  box-shadow: 0 -5px 25px #00000066;
+}
+
+nav button {
+  background: transparent;
+  color: #d4d4dc;
+  border-radius: 12px;
+  font-size: 11px;
+}
+
+nav button:active {
+  background: var(--nc-red);
+  color: white;
+}
+
+.day {
+  border-radius: 10px;
+}
+
+.day.saved {
+  background: #176b48;
+}
+
+.day.selected {
+  background: var(--nc-red);
+  outline: 2px solid white;
+}
+
+.bar {
+  background: linear-gradient(
+    90deg,
+    #a50e28,
+    #ff4965
+  );
+}
+</style> 
 </body>
 </html>
