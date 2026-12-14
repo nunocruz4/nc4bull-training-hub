@@ -2,52 +2,125 @@
 <html lang="pt">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport"
+content="width=device-width,initial-scale=1">
 <title>NC4BULL Training Hub</title>
+
 <style>
 *{box-sizing:border-box}
+
 body{
- background:#101014;color:white;
+ background:#101014;
+ color:white;
  font-family:Arial,sans-serif;
- margin:0;padding:15px
+ margin:0;
+ padding:15px;
 }
+
 header{
  background:#251820;
- padding:20px;text-align:center;
- border-radius:18px
+ padding:20px;
+ text-align:center;
+ border-radius:18px;
 }
+
 h1{color:#e11b36;margin:5px}
+
 .card{
  background:#22222a;
- padding:18px;margin-top:15px;
- border-radius:16px
+ padding:18px;
+ margin-top:15px;
+ border-radius:16px;
 }
-input,textarea,select{
- width:100%;padding:12px;margin:8px 0;
- background:#111;color:white;
- border:1px solid #555;border-radius:10px
-}
+
 button{
- background:#e11b36;color:white;
- border:0;padding:13px;
- border-radius:10px;font-weight:bold;
- margin:6px 0;cursor:pointer
+ background:#e11b36;
+ color:white;
+ border:0;
+ padding:12px;
+ border-radius:10px;
+ font-weight:bold;
+ cursor:pointer;
 }
+
+input,textarea{
+ width:100%;
+ padding:12px;
+ margin:8px 0;
+ background:#111;
+ color:white;
+ border:1px solid #555;
+ border-radius:10px;
+}
+
 .full{width:100%}
 .secondary{background:#444}
+.hidden{display:none}
+
+.row{
+ display:flex;
+ gap:8px;
+}
+
+.row>*{min-width:0}
+
+.calendar{
+ display:grid;
+ grid-template-columns:repeat(7,1fr);
+ gap:5px;
+ margin-top:15px;
+}
+
+.day{
+ background:#303039;
+ padding:12px 0;
+ text-align:center;
+ border-radius:8px;
+ font-size:14px;
+}
+
+.day.saved{
+ background:#176b48;
+}
+
+.day.selected{
+ outline:2px solid white;
+ background:#e11b36;
+}
+
+.weekday{
+ text-align:center;
+ color:#aaa;
+ font-size:12px;
+}
+
+.month{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ gap:8px;
+}
+
+.month button{background:#444}
+
 .exercise{
  background:#303039;
- padding:12px;margin:10px 0;
- border-radius:12px
+ padding:12px;
+ margin:10px 0;
+ border-radius:12px;
 }
-.row{display:flex;gap:8px}
-.row input{min-width:0}
-.tabs{display:flex;gap:8px}
+
+.tabs{
+ display:flex;
+ gap:8px;
+}
+
 .tabs button{flex:1}
-.hidden{display:none}
+
 #status{color:#63e6a6}
 </style>
 </head>
+
 <body>
 
 <header>
@@ -56,58 +129,82 @@ button{
 </header>
 
 <div class="card">
-<h2>📅 Treino do dia</h2>
+
+<h2>📅 Calendário de treinos</h2>
+
+<div class="month">
+<button onclick="mudarMes(-1)">◀</button>
+<h3 id="mes"></h3>
+<button onclick="mudarMes(1)">▶</button>
+</div>
+
+<div class="calendar" id="calendario"></div>
+
+<p style="font-size:12px;color:#aaa">
+🟢 Treino guardado |
+🔴 Dia selecionado
+</p>
+
+</div>
+
+<div class="card">
+
+<h2>🏋️ Treino selecionado</h2>
 
 <label>Data</label>
 <input type="date" id="data"
-min="2027-01-01" max="2027-12-31"
-value="2027-01-04">
+min="2027-01-01" max="2027-12-31">
 
 <label>Grupo muscular</label>
 <input id="grupo"
 placeholder="Ex.: Bíceps / Tríceps">
+
 </div>
 
 <div class="card">
-<h2>🏋️ Registar treino</h2>
+
+<h2>💪 Registar treino</h2>
 
 <div class="tabs">
 <button onclick="modo('livre')">
 📝 Texto livre
 </button>
+
 <button onclick="modo('exercicios')">
-💪 Exercícios
+🏋️ Exercícios
 </button>
 </div>
 
 <div id="livre">
-<textarea id="treino" rows="8"
-placeholder="Escreve aqui o treino completo...">
+<textarea id="treino" rows="7"
+placeholder="Escreve o treino completo...">
 </textarea>
 </div>
 
 <div id="exercicios" class="hidden">
+
 <div id="lista"></div>
 
 <button class="full secondary"
 onclick="adicionar()">
 + Adicionar exercício
 </button>
+
 </div>
 
 <label>Observações</label>
-<textarea id="obs" rows="3"
-placeholder="Notas sobre o treino...">
-</textarea>
+<textarea id="obs" rows="3"></textarea>
 
 <button class="full" onclick="guardar()">
 💾 GUARDAR TREINO
 </button>
 
 <p id="status"></p>
+
 </div>
 
 <script>
+
 const chave="nc4bull_treinos_2027";
 
 let registos={};
@@ -120,7 +217,85 @@ try{
  registos={};
 }
 
+let dataSelecionada="2027-01-04";
+let mesAtual=0;
+
+const meses=[
+ "Janeiro","Fevereiro","Março",
+ "Abril","Maio","Junho",
+ "Julho","Agosto","Setembro",
+ "Outubro","Novembro","Dezembro"
+];
+
+function calendario(){
+
+ document.getElementById("mes")
+ .textContent=meses[mesAtual]+" 2027";
+
+ const area=document.getElementById("calendario");
+ area.innerHTML="";
+
+ ["S","T","Q","Q","S","S","D"].forEach(d=>{
+  const el=document.createElement("div");
+  el.className="weekday";
+  el.textContent=d;
+  area.appendChild(el);
+ });
+
+ const primeiro=new Date(2027,mesAtual,1);
+ const inicio=(primeiro.getDay()+6)%7;
+
+ const total=new Date(
+  2027,mesAtual+1,0
+ ).getDate();
+
+ for(let i=0;i<inicio;i++){
+  area.appendChild(document.createElement("div"));
+ }
+
+ for(let dia=1;dia<=total;dia++){
+
+  const data="2027-"+
+   String(mesAtual+1).padStart(2,"0")+"-"+
+   String(dia).padStart(2,"0");
+
+  const btn=document.createElement("button");
+  btn.className="day";
+  btn.textContent=dia;
+
+  if(registos[data]){
+   btn.classList.add("saved");
+  }
+
+  if(data===dataSelecionada){
+   btn.classList.add("selected");
+  }
+
+  btn.onclick=()=>selecionar(data);
+
+  area.appendChild(btn);
+ }
+}
+
+function mudarMes(valor){
+ mesAtual=(mesAtual+valor+12)%12;
+ calendario();
+}
+
+function selecionar(data){
+
+ dataSelecionada=data;
+
+ document.getElementById("data").value=data;
+
+ mesAtual=Number(data.substring(5,7))-1;
+
+ carregar();
+ calendario();
+}
+
 function modo(tipo){
+
  document.getElementById("livre")
  .classList.toggle("hidden",tipo!=="livre");
 
@@ -129,6 +304,7 @@ function modo(tipo){
 }
 
 function adicionar(e={}){
+
  const div=document.createElement("div");
  div.className="exercise";
 
@@ -167,6 +343,7 @@ function adicionar(e={}){
 }
 
 function guardar(){
+
  const data=document.getElementById("data").value;
 
  if(!data||!data.startsWith("2027-")){
@@ -178,6 +355,7 @@ function guardar(){
 
  document.querySelectorAll(".exercise")
  .forEach(div=>{
+
   const ler=c=>div.querySelector(c).value;
 
   exercicios.push({
@@ -197,33 +375,56 @@ function guardar(){
  };
 
  try{
-  localStorage.setItem(chave,JSON.stringify(registos));
-  document.getElementById("status").textContent=
-  "✅ Treino guardado!";
+  localStorage.setItem(
+   chave,JSON.stringify(registos)
+  );
+
+  document.getElementById("status")
+  .textContent="✅ Treino guardado!";
+
+  calendario();
+
  }catch(e){
-  alert("Não foi possível guardar os dados.");
+  alert("Erro ao guardar o treino.");
  }
 }
 
 function carregar(){
- const data=document.getElementById("data").value;
- const r=registos[data]||{};
 
- document.getElementById("grupo").value=r.grupo||"";
- document.getElementById("treino").value=r.treino||"";
- document.getElementById("obs").value=r.observacoes||"";
+ const r=registos[dataSelecionada]||{};
+
+ document.getElementById("grupo").value=
+ r.grupo||"";
+
+ document.getElementById("treino").value=
+ r.treino||"";
+
+ document.getElementById("obs").value=
+ r.observacoes||"";
 
  document.getElementById("lista").innerHTML="";
 
  (r.exercicios||[]).forEach(adicionar);
 
- document.getElementById("status").textContent="";
+ document.getElementById("status")
+ .textContent="";
 }
 
 document.getElementById("data")
-.addEventListener("change",carregar);
+.addEventListener("change",function(){
 
-carregar();
+ if(!this.value.startsWith("2027-")){
+  alert("Seleciona uma data de 2027.");
+  this.value=dataSelecionada;
+  return;
+ }
+
+ selecionar(this.value);
+});
+
+selecionar(dataSelecionada);
+
 </script>
+
 </body>
 </html>
