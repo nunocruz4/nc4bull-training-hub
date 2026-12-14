@@ -285,6 +285,13 @@ Adicionar favorito ao treino
 <button class="full" onclick="guardar()">
 💾 Guardar treino
 </button>
+  <button
+  type="button"
+  class="full secondary"
+  style="margin-top:10px;background:#85283a"
+  onclick="eliminarTreino()">
+  🗑️ Eliminar treino
+</button>
 <p id="status" role="status"></p>
 </div>
 </section>
@@ -1408,6 +1415,39 @@ function fecharMusculos() {
       : "💪 Selecionar grupos musculares";
 }
 </script>
+<script>
+function eliminarTreino() {
+  const data = document.getElementById("data").value;
+  const chave = "nc4bull_treinos_2027";
 
+  const dados = JSON.parse(
+    localStorage.getItem(chave) || "{}"
+  );
+
+  if (!dados[data]) {
+    alert("Não existe nenhum treino nesta data.");
+    return;
+  }
+
+  if (!confirm(
+    "Eliminar definitivamente o treino de " + data + "?"
+  )) return;
+
+  delete dados[data];
+
+  try {
+    localStorage.setItem(chave, JSON.stringify(dados));
+
+    registos = dados;
+    selecionar(data);
+    atualizar();
+
+    alert("Treino eliminado com sucesso!");
+
+  } catch (erro) {
+    alert("Não foi possível eliminar o treino.");
+  }
+}
+</script>
 </body>
 </html>
