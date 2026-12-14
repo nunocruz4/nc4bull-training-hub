@@ -1069,5 +1069,300 @@ nav button:active {
   );
 }
 </style> 
+  <style>
+#ncTimer {
+  background:#211b25;
+  border:1px solid #803044;
+  border-radius:18px;
+  padding:18px;
+  margin:15px 0;
+  text-align:center;
+}
+
+#ncTimer h2 {
+  color:#ff4965;
+}
+
+#ncClock {
+  font-size:58px;
+  font-weight:900;
+  font-variant-numeric:tabular-nums;
+  margin:18px 0;
+}
+
+.ncTimerPresets {
+  display:grid;
+  grid-template-columns:repeat(5,1fr);
+  gap:5px;
+}
+
+.ncTimerPresets button {
+  padding:11px 3px;
+  background:#39313c;
+  font-size:12px;
+}
+
+.ncTimerPresets button.ativo {
+  background:#e11b36;
+}
+
+.ncTimerInputs {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:12px;
+  margin-top:15px;
+}
+
+#ncTimer input {
+  text-align:center;
+}
+
+#ncTimer .row button {
+  flex:1;
+}
+
+#ncTimerStatus {
+  color:#ff9aab;
+  min-height:22px;
+}
+</style>
+
+<script>
+(function() {
+
+const treino = document.getElementById("treinos");
+
+if (!treino) return;
+
+const timer = document.createElement("div");
+timer.id = "ncTimer";
+
+timer.innerHTML = `
+  <h2>⏱️ Descanso entre séries</h2>
+
+  <div id="ncClock">01:30</div>
+
+  <div class="ncTimerPresets">
+    <button type="button" data-tempo="30">30s</button>
+    <button type="button" data-tempo="60">60s</button>
+    <button type="button" data-tempo="90">90s</button>
+    <button type="button" data-tempo="120">2m</button>
+    <button type="button" data-tempo="180">3m</button>
+  </div>
+
+  <div class="ncTimerInputs">
+    <label>Minutos
+      <input id="ncMin" type="number"
+        min="0" max="59" value="1">
+    </label>
+
+    <label>Segundos
+      <input id="ncSec" type="number"
+        min="0" max="59" value="30">
+    </label>
+  </div>
+
+  <div class="row">
+    <button type="button" id="ncStart">
+      Iniciar
+    </button>
+
+    <button type="button" id="ncReset"
+      class="secondary">
+      Reiniciar
+    </button>
+  </div>
+
+  <p id="ncTimerStatus" role="status">
+    Pronto para iniciar.
+  </p>
+`;
+
+treino.prepend(timer);
+
+const el = id => document.getElementById(id);
+const chaveTempo = "nc4bull_descanso_segundos";
+
+let duracao = Number(
+  localStorage.getItem(chaveTempo) || 90
+);
+
+if (!Number.isFinite(duracao) ||
+    duracao < 1 || duracao > 3599) {
+  duracao = 90;
+}
+
+let restante = duracao;
+let fim = 0;
+let intervalo = null;
+let ativo = false;
+
+function formatar(segundos) {
+  return String(Math.floor(segundos / 60))
+    .padStart(2,"0") + ":" +
+    String(segundos % 60).padStart(2,"0");
+}
+
+function mostrar() {
+  el("ncClock").textContent = formatar(restante);
+}
+
+function atualizarCampos() {
+  el("ncMin").value = Math.floor(duracao / 60);
+  el("ncSec").value = duracao % 60;
+
+  timer.querySelectorAll("[data-tempo]")
+    .forEach(b => {
+      b.classList.toggle(
+        "ativo",
+        Number(b.dataset.tempo) === duracao
+      );
+    });
+}
+
+function parar() {
+  clearInterval(intervalo);
+  intervalo = null;
+  ativo = false;
+  el("ncStart").textContent = "Iniciar";
+}
+
+function atualizar() {
+  if (!ativo) return;
+
+  restante = Math.max(
+    0,
+    Math.ceil((fim - Date.now()) / 1000)
+  );
+
+  mostrar();
+
+  if (restante === 0) {
+    parar();
+    el("ncTimerStatus").textContent =
+      "✅ DESCANSO TERMINADO!";
+  }
+}
+
+function iniciar() {
+  parar();
+
+  restante = duracao;
+  fim = Date.now() + restante * 1000;
+  ativo = true;
+
+  el("ncStart").textContent = "Pausar";
+  el("ncTimerStatus").textContent =
+    "Descanso a decorrer...";
+
+  intervalo = setInterval(atualizar, 250);
+  mostrar();
+}
+
+function escolherTempo(segundos) {
+  parar();
+  duracao = segundos;
+  restante = segundos;
+
+  localStorage.setItem(
+    chaveTempo,
+    String(duracao)
+  );
+
+  atualizarCampos();
+  mostrar();
+
+  el("ncTimerStatus").textContent =
+    "Tempo atualizado.";
+}
+
+timer.querySelectorAll("[data-tempo]")
+  .forEach(botao => {
+    botao.addEventListener("click", () => {
+      escolherTempo(Number(botao.dataset.tempo));
+    });
+  });
+
+function tempoPersonalizado() {
+  const m = Number(el("ncMin").value);
+  const s = Number(el("ncSec").value);
+
+  if (!Number.isInteger(m) ||
+      !Number.isInteger(s) ||
+      m < 0 || m > 59 ||
+      s < 0 || s > 59 ||
+      m * 60 + s === 0) {
+
+    el("ncTimerStatus").textContent =
+      "Introduz um tempo válido.";
+    return;
+  }
+
+  escolherTempo(m * 60 + s);
+}
+
+el("ncMin").addEventListener(
+  "change", tempoPersonalizado
+);
+
+el("ncSec").addEventListener(
+  "change", tempoPersonalizado
+);
+
+el("ncStart").addEventListener("click", () => {
+
+  if (ativo) {
+    atualizar();
+    parar();
+
+    el("ncTimerStatus").textContent =
+      "Cronómetro em pausa.";
+
+    return;
+  }
+
+  if (restante <= 0) restante = duracao;
+
+  fim = Date.now() + restante * 1000;
+  ativo = true;
+
+  el("ncStart").textContent = "Pausar";
+  el("ncTimerStatus").textContent =
+    "Descanso a decorrer...";
+
+  intervalo = setInterval(atualizar, 250);
+});
+
+el("ncReset").addEventListener("click", () => {
+  parar();
+  restante = duracao;
+  mostrar();
+
+  el("ncTimerStatus").textContent =
+    "Cronómetro reiniciado.";
+});
+
+// Iniciar descanso ao concluir uma série
+treino.addEventListener("change", event => {
+
+  if (
+    event.target.classList.contains("feitoSerie") &&
+    event.target.checked
+  ) {
+    iniciar();
+  }
+
+});
+
+document.addEventListener(
+  "visibilitychange",
+  atualizar
+);
+
+atualizarCampos();
+mostrar();
+
+})();
+</script>
 </body>
 </html>
