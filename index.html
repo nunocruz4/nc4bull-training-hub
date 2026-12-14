@@ -2,27 +2,29 @@
 <html lang="pt">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport"
+content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101014">
 <title>NC4BULL Training Hub</title>
+
 <style>
 *{box-sizing:border-box}
 body{
- margin:0;background:#101014;color:#fff;
+ margin:0;background:#101014;color:white;
  font-family:Arial,sans-serif;padding-bottom:85px
 }
 header{
- background:linear-gradient(135deg,#401622,#17171d);
- padding:25px 16px;text-align:center
+ background:linear-gradient(135deg,#501827,#17171d);
+ padding:25px;text-align:center
 }
-h1{color:#f12c4c;font-size:32px;margin:5px}
+h1{color:#f12c4c;font-size:34px;margin:5px}
 main{padding:14px;max-width:650px;margin:auto}
 .card{
  background:#22222b;border-radius:16px;
  padding:17px;margin-bottom:15px
 }
-h2{font-size:19px}
 input,textarea,select{
- width:100%;padding:12px;margin:7px 0 13px;
+ width:100%;padding:12px;margin:8px 0;
  background:#111117;color:white;
  border:1px solid #555;border-radius:10px;
  font-size:15px
@@ -32,14 +34,17 @@ button{
  padding:12px;border-radius:10px;
  font-weight:bold;cursor:pointer
 }
+button:focus-visible,input:focus-visible,
+textarea:focus-visible,select:focus-visible{
+ outline:2px solid #ff7890
+}
 .full{width:100%}
 .secondary{background:#444}
-.row{display:flex;gap:8px}
+.row{display:flex;gap:8px;align-items:center}
 .row>*{min-width:0}
 .hidden{display:none!important}
 .stats{
- display:grid;grid-template-columns:1fr 1fr;
- gap:10px
+ display:grid;grid-template-columns:1fr 1fr;gap:10px
 }
 .stat{
  background:#30303a;padding:18px;
@@ -58,38 +63,34 @@ button{
 .saved{background:#176b48}
 .selected{background:#e11b36;outline:2px solid white}
 .weekday{text-align:center;color:#aaa;font-size:12px}
-.exercise{
+.exercise,.history{
  background:#303039;padding:12px;
  border-radius:12px;margin:10px 0
 }
-.history{
- background:#303039;padding:13px;
- border-radius:10px;margin:8px 0
-}
-.bar{
- background:#e11b36;height:13px;
- border-radius:5px;min-width:3px
-}
+.history{cursor:pointer}
 .track{
  background:#393943;border-radius:5px;
  margin:6px 0 15px
+}
+.bar{
+ background:#e11b36;height:13px;
+ border-radius:5px
 }
 nav{
  position:fixed;bottom:0;left:0;right:0;
  background:#202027;display:flex;
  padding:9px 5px;gap:5px;z-index:10
 }
-nav button{
- flex:1;font-size:11px;padding:12px 3px
-}
+nav button{flex:1;font-size:11px;padding:12px 3px}
 #status{color:#64e6a4}
 </style>
 </head>
+
 <body>
 
 <header>
 <h1>NC4BULL</h1>
-<div>TRAINING HUB 2027</div>
+<div>TRAINING HUB</div>
 </header>
 
 <main>
@@ -125,12 +126,16 @@ Abrir treino
 
 <section id="calendarioPage" class="hidden">
 <div class="card">
-<h2>📅 Calendário 2027</h2>
+<h2>📅 Calendário</h2>
 <div class="row">
 <button onclick="mudarMes(-1)">◀</button>
 <h3 id="mes" style="flex:1;text-align:center"></h3>
 <button onclick="mudarMes(1)">▶</button>
 </div>
+<button class="full secondary"
+onclick="irHoje()" style="margin-bottom:12px">
+Ir para hoje
+</button>
 <div class="calendar" id="calendario"></div>
 <p style="font-size:12px;color:#aaa">
 🟢 Guardado | 🔴 Selecionado
@@ -141,9 +146,9 @@ Abrir treino
 <section id="treinos" class="hidden">
 <div class="card">
 <h2>💪 Registar treino</h2>
+
 <label>Data</label>
-<input type="date" id="data"
-min="2027-01-01" max="2027-12-31">
+<input type="date" id="data">
 
 <label>Grupo muscular</label>
 <input id="grupo" placeholder="Bíceps / Tríceps">
@@ -171,19 +176,17 @@ placeholder="Descrição completa do treino"></textarea>
 <button class="full" onclick="guardar()">
 💾 Guardar treino
 </button>
-<p id="status"></p>
+<p id="status" role="status"></p>
 </div>
 </section>
 
 <section id="evolucao" class="hidden">
 <div class="card">
-<h2>📈 Evolução muscular</h2>
+<h2>📈 Evolução</h2>
 <p>Seleciona um exercício para acompanhar as cargas.</p>
-
 <select id="escolher" onchange="mostrarEvolucao()">
 <option value="">Selecionar exercício</option>
 </select>
-
 <div id="resultado"></div>
 </div>
 </section>
@@ -223,13 +226,20 @@ const $=id=>document.getElementById(id);
 let registos={};
 
 try{
- registos=JSON.parse(localStorage.getItem(chave)||"{}");
- if(!registos||typeof registos!=="object")
-  registos={};
-}catch(e){registos={}}
+ const dados=JSON.parse(localStorage.getItem(chave)||"{}");
+ if(dados&&typeof dados==="object"&&!Array.isArray(dados))
+ registos=dados;
+}catch(e){}
 
-let selecionado="2027-01-04";
-let mesAtual=0;
+function dataLocal(d=new Date()){
+ return d.getFullYear()+"-"+
+ String(d.getMonth()+1).padStart(2,"0")+"-"+
+ String(d.getDate()).padStart(2,"0");
+}
+
+let selecionado=dataLocal();
+let mesAtual=new Date().getMonth();
+let anoAtual=new Date().getFullYear();
 
 const meses=[
 "Janeiro","Fevereiro","Março","Abril",
@@ -246,13 +256,20 @@ function pagina(id){
  window.scrollTo(0,0);
 }
 
+function entradasValidas(){
+ return Object.entries(registos).filter(([d,r])=>
+ /^\d{4}-\d{2}-\d{2}$/.test(d)&&
+ r&&typeof r==="object"&&!Array.isArray(r)
+ );
+}
+
 function atualizar(){
- const entradas=Object.entries(registos)
- .filter(([d,r])=>d.startsWith("2027-")&&r);
+ const entradas=entradasValidas();
 
  $("total").textContent=entradas.length;
  $("totalEx").textContent=entradas.reduce(
- (n,[d,r])=>n+(r.exercicios||[]).length,0);
+ (n,[d,r])=>n+(Array.isArray(r.exercicios)
+ ?r.exercicios.length:0),0);
 
  const r=registos[selecionado]||{};
  $("resumo").textContent=
@@ -280,7 +297,7 @@ function atualizar(){
 }
 
 function calendario(){
- $("mes").textContent=meses[mesAtual]+" 2027";
+ $("mes").textContent=meses[mesAtual]+" "+anoAtual;
  const area=$("calendario");
  area.replaceChildren();
 
@@ -291,15 +308,19 @@ function calendario(){
  area.appendChild(el);
  });
 
- const inicio=(new Date(2027,mesAtual,1).getDay()+6)%7;
+ const inicio=
+ (new Date(anoAtual,mesAtual,1).getDay()+6)%7;
+
  for(let i=0;i<inicio;i++)
  area.appendChild(document.createElement("div"));
 
- const total=new Date(2027,mesAtual+1,0).getDate();
+ const total=
+ new Date(anoAtual,mesAtual+1,0).getDate();
 
  for(let i=1;i<=total;i++){
- const d="2027-"+String(mesAtual+1).padStart(2,"0")
- +"-"+String(i).padStart(2,"0");
+ const d=anoAtual+"-"+
+ String(mesAtual+1).padStart(2,"0")+"-"+
+ String(i).padStart(2,"0");
 
  const b=document.createElement("button");
  b.className="day";
@@ -317,13 +338,25 @@ function calendario(){
 }
 
 function mudarMes(n){
- mesAtual=(mesAtual+n+12)%12;
+ const d=new Date(anoAtual,mesAtual+n,1);
+ anoAtual=d.getFullYear();
+ mesAtual=d.getMonth();
+ calendario();
+}
+
+function irHoje(){
+ selecionar(dataLocal());
  calendario();
 }
 
 function selecionar(d){
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(d))return;
+ const dt=new Date(d+"T12:00:00");
+ if(isNaN(dt.getTime())||dataLocal(dt)!==d)return;
+
  selecionado=d;
- mesAtual=Number(d.slice(5,7))-1;
+ anoAtual=dt.getFullYear();
+ mesAtual=dt.getMonth();
  $("data").value=d;
 
  const r=registos[d]||{};
@@ -332,7 +365,8 @@ function selecionar(d){
  $("obs").value=r.observacoes||"";
 
  $("lista").replaceChildren();
- (r.exercicios||[]).forEach(adicionar);
+ (Array.isArray(r.exercicios)?r.exercicios:[])
+ .forEach(adicionar);
  $("status").textContent="";
 }
 
@@ -359,7 +393,7 @@ function adicionar(e={}){
  `;
 
  ["nome","series","reps","carga","notas"]
- .forEach(c=>div.querySelector("."+c).value=e[c]||"");
+ .forEach(c=>div.querySelector("."+c).value=e[c]??"");
 
  div.querySelector("button").onclick=()=>div.remove();
  $("lista").appendChild(div);
@@ -367,7 +401,9 @@ function adicionar(e={}){
 
 function guardar(){
  const d=$("data").value;
- if(!/^2027-\d{2}-\d{2}$/.test(d)){
+ const dt=new Date(d+"T12:00:00");
+
+ if(isNaN(dt.getTime())||dataLocal(dt)!==d){
  alert("Seleciona uma data válida.");
  return;
  }
@@ -380,19 +416,24 @@ function guardar(){
  return r;
  });
 
- registos[d]={
+ const novo={
  grupo:$("grupo").value,
  treino:$("treino").value,
  observacoes:$("obs").value,
  exercicios
  };
 
+ const anteriores=registos[d];
+ registos[d]=novo;
+
  try{
  localStorage.setItem(chave,JSON.stringify(registos));
- selecionado=d;
- $("status").textContent="✅ Treino guardado!";
+ selecionar(d);
  atualizar();
+ $("status").textContent="✅ Treino guardado!";
  }catch(e){
+ if(anteriores===undefined)delete registos[d];
+ else registos[d]=anteriores;
  alert("Erro ao guardar.");
  }
 }
@@ -400,8 +441,9 @@ function guardar(){
 function atualizarExercicios(){
  const nomes=new Map();
 
- Object.values(registos).forEach(r=>
- (r.exercicios||[]).forEach(e=>{
+ entradasValidas().forEach(([d,r])=>
+ (Array.isArray(r.exercicios)?r.exercicios:[])
+ .forEach(e=>{
  if(e.nome&&e.nome.trim()){
  const nome=e.nome.trim();
  const key=nome.toLowerCase();
@@ -422,7 +464,8 @@ function atualizarExercicios(){
  a[1].localeCompare(b[1],"pt")
  ).forEach(([key,nome])=>{
  const o=document.createElement("option");
- o.value=key;o.textContent=nome;
+ o.value=key;
+ o.textContent=nome;
  sel.appendChild(o);
  });
 
@@ -438,11 +481,13 @@ function mostrarEvolucao(){
 
  const dados=[];
 
- Object.entries(registos).forEach(([d,r])=>{
- (r.exercicios||[]).forEach(e=>{
+ entradasValidas().forEach(([d,r])=>{
+ (Array.isArray(r.exercicios)?r.exercicios:[])
+ .forEach(e=>{
  if((e.nome||"").trim().toLowerCase()===nome){
- const carga=Number(String(e.carga||"").replace(",","."));
- if(e.carga!==""&&Number.isFinite(carga)&&carga>=0)
+ const carga=Number(String(e.carga??"").replace(",","."));
+ if(String(e.carga??"").trim()!==""&&
+ Number.isFinite(carga)&&carga>=0)
  dados.push({data:d,carga,reps:e.reps||""});
  }
  });
@@ -486,7 +531,7 @@ function exportar(){
  const url=URL.createObjectURL(blob);
  const a=document.createElement("a");
  a.href=url;
- a.download="NC4BULL_Backup_2027.json";
+ a.download="NC4BULL_Backup_Completo.json";
  document.body.appendChild(a);
  a.click();
  a.remove();
@@ -503,13 +548,16 @@ async function restaurar(event){
 
  try{
  const dados=JSON.parse(await f.text());
+
  if(!dados||typeof dados!=="object"||
  Array.isArray(dados))throw Error();
 
- const valido=Object.entries(dados).every(([d,r])=>
- /^2027-\d{2}-\d{2}$/.test(d)&&
- r&&typeof r==="object"&&!Array.isArray(r)
- );
+ const valido=Object.entries(dados).every(([d,r])=>{
+ const dt=new Date(d+"T12:00:00");
+ return /^\d{4}-\d{2}-\d{2}$/.test(d)&&
+ !isNaN(dt.getTime())&&dataLocal(dt)===d&&
+ r&&typeof r==="object"&&!Array.isArray(r);
+ });
 
  if(!valido)throw Error();
 
@@ -521,23 +569,28 @@ async function restaurar(event){
  atualizar();
  alert("Backup restaurado!");
  }catch(e){
- alert("Ficheiro de backup inválido.");
+ alert("Ficheiro de backup inválido ou erro ao guardar.");
  }finally{
  event.target.value="";
  }
 }
 
 $("data").addEventListener("change",e=>{
- if(!/^2027-\d{2}-\d{2}$/.test(e.target.value)){
+ const d=e.target.value;
+ const dt=new Date(d+"T12:00:00");
+
+ if(isNaN(dt.getTime())||dataLocal(dt)!==d){
  e.target.value=selecionado;
  return;
  }
- selecionar(e.target.value);
+
+ selecionar(d);
  atualizar();
 });
 
 selecionar(selecionado);
 pagina("inicio");
 </script>
+
 </body>
 </html>
