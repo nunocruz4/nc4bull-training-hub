@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NC4BULL Training Hub</title>
+<style>
+body {
+  background: #101014;
+  color: white;
+  font-family: Arial, sans-serif;
+  margin: 0;
+  padding: 20px;
+}
+header {
+  background: #251820;
+  padding: 25px;
+  border-radius: 18px;
+  text-align: center;
+}
+h1 { color: #e11b36; }
+.card {
+  background: #22222a;
+  padding: 20px;
+  margin-top: 20px;
+  border-radius: 16px;
+}
+input, textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px;
+  margin: 10px 0;
+  border-radius: 10px;
+  border: 1px solid #555;
+  background: #111;
+  color: white;
+}
+button {
+  background: #e11b36;
+  color: white;
+  border: none;
+  padding: 14px;
+  border-radius: 10px;
+  width: 100%;
+  font-weight: bold;
+}
+</style>
+</head>
+<body>
+<header>
+<h1>NC4BULL</h1>
+<p>TRAINING HUB 2027</p>
+</header>
+<div class="card">
+<h2>🏋️ Registar treino</h2>
+<label>Data</label>
+<input type="date" id="data"
+       min="2027-01-01" max="2027-12-31">
+<label>Grupo muscular</label>
+<input id="grupo" placeholder="Ex: Bíceps / Tríceps">
+<label>Treino</label>
+<textarea id="treino"
+placeholder="Exercícios, séries, repetições e cargas">
+</textarea>
+<button onclick="guardar()">Guardar treino</button>
+<p id="estado"></p>
+</div>
+<script>
+const chave = "nc4bull_treinos_2027";
+function guardar() {
+  const data = document.getElementById("data").value;
+  const grupo = document.getElementById("grupo").value;
+  const treino = document.getElementById("treino").value;
+  if (!data) {
+    alert("Seleciona uma data.");
+    return;
+  }
+  const registos =
+    JSON.parse(localStorage.getItem(chave) || "{}");
+  registos[data] = { grupo, treino };
+  localStorage.setItem(chave, JSON.stringify(registos));
+  document.getElementById("estado").textContent =
+    "✅ Treino guardado!";
+}
+document.getElementById("data")
+  .addEventListener("change", function() {
+    const registos =
+      JSON.parse(localStorage.getItem(chave) || "{}");
+    const registo = registos[this.value] || {};
+    document.getElementById("grupo").value =
+      registo.grupo || "";
+    document.getElementById("treino").value =
+      registo.treino || "";
+    document.getElementById("estado").textContent = "";
+  });
+</script>
+</body>
+</html>
+
