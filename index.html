@@ -284,6 +284,11 @@ Adicionar favorito ao treino
 
 <button class="full" onclick="guardar()">
 💾 Guardar treino
+  <button type="button" class="full"
+  style="margin-top:10px;background:#176b48"
+  onclick="terminarTreino()">
+  🏁 Terminar Treino
+</button>
 </button>
   <button
   type="button"
@@ -1446,6 +1451,36 @@ function eliminarTreino() {
 
   } catch (erro) {
     alert("Não foi possível eliminar o treino.");
+  }
+}
+</script>
+  <script>
+function terminarTreino() {
+  guardar();
+
+  const data = document.getElementById("data").value;
+  const chave = "nc4bull_treinos_2027";
+
+  try {
+    const dados = JSON.parse(
+      localStorage.getItem(chave) || "{}"
+    );
+
+    if (!dados[data]) {
+      alert("Não foi possível guardar o treino.");
+      return;
+    }
+
+    dados[data].concluido = true;
+
+    localStorage.setItem(chave, JSON.stringify(dados));
+    registos = dados;
+
+    atualizar();
+
+    alert("✅ Treino terminado!");
+  } catch (erro) {
+    alert("Não foi possível terminar o treino.");
   }
 }
 </script>
