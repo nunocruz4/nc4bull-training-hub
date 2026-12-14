@@ -2,98 +2,228 @@
 <html lang="pt">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>NC4BULL Training Hub</title>
 <style>
-body {
-  background: #101014;
-  color: white;
-  font-family: Arial, sans-serif;
-  margin: 0;
-  padding: 20px;
+*{box-sizing:border-box}
+body{
+ background:#101014;color:white;
+ font-family:Arial,sans-serif;
+ margin:0;padding:15px
 }
-header {
-  background: #251820;
-  padding: 25px;
-  border-radius: 18px;
-  text-align: center;
+header{
+ background:#251820;
+ padding:20px;text-align:center;
+ border-radius:18px
 }
-h1 { color: #e11b36; }
-.card {
-  background: #22222a;
-  padding: 20px;
-  margin-top: 20px;
-  border-radius: 16px;
+h1{color:#e11b36;margin:5px}
+.card{
+ background:#22222a;
+ padding:18px;margin-top:15px;
+ border-radius:16px
 }
-input, textarea {
-  width: 100%;
-  box-sizing: border-box;
-  padding: 12px;
-  margin: 10px 0;
-  border-radius: 10px;
-  border: 1px solid #555;
-  background: #111;
-  color: white;
+input,textarea,select{
+ width:100%;padding:12px;margin:8px 0;
+ background:#111;color:white;
+ border:1px solid #555;border-radius:10px
 }
-button {
-  background: #e11b36;
-  color: white;
-  border: none;
-  padding: 14px;
-  border-radius: 10px;
-  width: 100%;
-  font-weight: bold;
+button{
+ background:#e11b36;color:white;
+ border:0;padding:13px;
+ border-radius:10px;font-weight:bold;
+ margin:6px 0;cursor:pointer
 }
+.full{width:100%}
+.secondary{background:#444}
+.exercise{
+ background:#303039;
+ padding:12px;margin:10px 0;
+ border-radius:12px
+}
+.row{display:flex;gap:8px}
+.row input{min-width:0}
+.tabs{display:flex;gap:8px}
+.tabs button{flex:1}
+.hidden{display:none}
+#status{color:#63e6a6}
 </style>
 </head>
 <body>
+
 <header>
 <h1>NC4BULL</h1>
 <p>TRAINING HUB 2027</p>
 </header>
+
 <div class="card">
-<h2>🏋️ Registar treino</h2>
+<h2>📅 Treino do dia</h2>
+
 <label>Data</label>
 <input type="date" id="data"
-       min="2027-01-01" max="2027-12-31">
+min="2027-01-01" max="2027-12-31"
+value="2027-01-04">
+
 <label>Grupo muscular</label>
-<input id="grupo" placeholder="Ex: Bíceps / Tríceps">
-<label>Treino</label>
-<textarea id="treino"
-placeholder="Exercícios, séries, repetições e cargas">
-</textarea>
-<button onclick="guardar()">Guardar treino</button>
-<p id="estado"></p>
+<input id="grupo"
+placeholder="Ex.: Bíceps / Tríceps">
 </div>
+
+<div class="card">
+<h2>🏋️ Registar treino</h2>
+
+<div class="tabs">
+<button onclick="modo('livre')">
+📝 Texto livre
+</button>
+<button onclick="modo('exercicios')">
+💪 Exercícios
+</button>
+</div>
+
+<div id="livre">
+<textarea id="treino" rows="8"
+placeholder="Escreve aqui o treino completo...">
+</textarea>
+</div>
+
+<div id="exercicios" class="hidden">
+<div id="lista"></div>
+
+<button class="full secondary"
+onclick="adicionar()">
++ Adicionar exercício
+</button>
+</div>
+
+<label>Observações</label>
+<textarea id="obs" rows="3"
+placeholder="Notas sobre o treino...">
+</textarea>
+
+<button class="full" onclick="guardar()">
+💾 GUARDAR TREINO
+</button>
+
+<p id="status"></p>
+</div>
+
 <script>
-const chave = "nc4bull_treinos_2027";
-function guardar() {
-  const data = document.getElementById("data").value;
-  const grupo = document.getElementById("grupo").value;
-  const treino = document.getElementById("treino").value;
-  if (!data) {
-    alert("Seleciona uma data.");
-    return;
-  }
-  const registos =
-    JSON.parse(localStorage.getItem(chave) || "{}");
-  registos[data] = { grupo, treino };
-  localStorage.setItem(chave, JSON.stringify(registos));
-  document.getElementById("estado").textContent =
-    "✅ Treino guardado!";
+const chave="nc4bull_treinos_2027";
+
+let registos={};
+
+try{
+ registos=JSON.parse(
+ localStorage.getItem(chave)||"{}"
+ );
+}catch(e){
+ registos={};
 }
-document.getElementById("data")
-  .addEventListener("change", function() {
-    const registos =
-      JSON.parse(localStorage.getItem(chave) || "{}");
-    const registo = registos[this.value] || {};
-    document.getElementById("grupo").value =
-      registo.grupo || "";
-    document.getElementById("treino").value =
-      registo.treino || "";
-    document.getElementById("estado").textContent = "";
+
+function modo(tipo){
+ document.getElementById("livre")
+ .classList.toggle("hidden",tipo!=="livre");
+
+ document.getElementById("exercicios")
+ .classList.toggle("hidden",tipo!=="exercicios");
+}
+
+function adicionar(e={}){
+ const div=document.createElement("div");
+ div.className="exercise";
+
+ div.innerHTML=`
+ <input class="nome"
+ placeholder="Nome do exercício">
+
+ <div class="row">
+ <input class="series" type="number"
+ min="0" placeholder="Séries">
+
+ <input class="reps"
+ placeholder="Repetições">
+
+ <input class="carga" type="number"
+ min="0" step="0.5" placeholder="Kg">
+ </div>
+
+ <input class="notas"
+ placeholder="Técnica / Observações">
+
+ <button class="secondary remover"
+ type="button">Remover</button>
+ `;
+
+ div.querySelector(".nome").value=e.nome||"";
+ div.querySelector(".series").value=e.series||"";
+ div.querySelector(".reps").value=e.reps||"";
+ div.querySelector(".carga").value=e.carga||"";
+ div.querySelector(".notas").value=e.notas||"";
+
+ div.querySelector(".remover")
+ .onclick=()=>div.remove();
+
+ document.getElementById("lista").appendChild(div);
+}
+
+function guardar(){
+ const data=document.getElementById("data").value;
+
+ if(!data||!data.startsWith("2027-")){
+  alert("Seleciona uma data de 2027.");
+  return;
+ }
+
+ const exercicios=[];
+
+ document.querySelectorAll(".exercise")
+ .forEach(div=>{
+  const ler=c=>div.querySelector(c).value;
+
+  exercicios.push({
+   nome:ler(".nome"),
+   series:ler(".series"),
+   reps:ler(".reps"),
+   carga:ler(".carga"),
+   notas:ler(".notas")
   });
+ });
+
+ registos[data]={
+  grupo:document.getElementById("grupo").value,
+  treino:document.getElementById("treino").value,
+  observacoes:document.getElementById("obs").value,
+  exercicios:exercicios
+ };
+
+ try{
+  localStorage.setItem(chave,JSON.stringify(registos));
+  document.getElementById("status").textContent=
+  "✅ Treino guardado!";
+ }catch(e){
+  alert("Não foi possível guardar os dados.");
+ }
+}
+
+function carregar(){
+ const data=document.getElementById("data").value;
+ const r=registos[data]||{};
+
+ document.getElementById("grupo").value=r.grupo||"";
+ document.getElementById("treino").value=r.treino||"";
+ document.getElementById("obs").value=r.observacoes||"";
+
+ document.getElementById("lista").innerHTML="";
+
+ (r.exercicios||[]).forEach(adicionar);
+
+ document.getElementById("status").textContent="";
+}
+
+document.getElementById("data")
+.addEventListener("change",carregar);
+
+carregar();
 </script>
 </body>
 </html>
-
