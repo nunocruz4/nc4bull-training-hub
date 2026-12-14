@@ -519,5 +519,204 @@ async function restaurarBackup(event) {
   }
 }
 </script>
+ <style>
+#ncDashboard {
+  background:#18181f;
+  padding:18px;
+  margin-top:15px;
+  border-radius:18px;
+}
+
+.ncStats {
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:12px;
+}
+
+.ncStat {
+  background:#292932;
+  border-radius:14px;
+  padding:18px;
+  text-align:center;
+}
+
+.ncNumber {
+  font-size:30px;
+  font-weight:bold;
+  color:#e11b36;
+}
+
+.ncLabel {
+  font-size:12px;
+  color:#bbb;
+  margin-top:5px;
+}
+
+#ncHistory {
+  margin-top:18px;
+}
+
+.ncHistoryItem {
+  background:#292932;
+  padding:12px;
+  margin:8px 0;
+  border-radius:10px;
+}
+
+.ncNav {
+  position:sticky;
+  bottom:0;
+  display:flex;
+  gap:5px;
+  background:#18181f;
+  padding:10px;
+  margin-top:20px;
+  border-radius:14px;
+}
+
+.ncNav button {
+  flex:1;
+  font-size:12px;
+  padding:12px 4px;
+}
+
+.ncHidden {
+  display:none!important;
+}
+</style>
+
+<section id="ncDashboard">
+
+  <h2>🔥 NC4BULL Dashboard</h2>
+
+  <p>O teu progresso em 2027</p>
+
+  <div class="ncStats">
+
+    <div class="ncStat">
+      <div class="ncNumber" id="ncTotal">0</div>
+      <div class="ncLabel">Treinos registados</div>
+    </div>
+
+    <div class="ncStat">
+      <div class="ncNumber" id="ncExercises">0</div>
+      <div class="ncLabel">Exercícios registados</div>
+    </div>
+
+  </div>
+
+  <div id="ncHistory">
+    <h3>📖 Histórico recente</h3>
+    <div id="ncHistoryList"></div>
+  </div>
+
+</section>
+
+<nav class="ncNav">
+  <button onclick="ncPage('inicio')">🏠 Início</button>
+  <button onclick="ncPage('calendario')">📅 Calendário</button>
+  <button onclick="ncPage('treinos')">🏋️ Treinos</button>
+  <button onclick="ncPage('evolucao')">📊 Evolução</button>
+</nav>
+
+<script>
+const ncCards = [...document.querySelectorAll(
+  "body > .card"
+)];
+
+function ncStats() {
+
+  const dados = Object.entries(registos)
+    .filter(([data, treino]) =>
+      data.startsWith("2027-") &&
+      treino &&
+      typeof treino === "object"
+    );
+
+  document.getElementById("ncTotal").textContent =
+    dados.length;
+
+  const totalExercicios = dados.reduce(
+    (total, [data, treino]) =>
+      total + (Array.isArray(treino.exercicios)
+        ? treino.exercicios.length : 0),
+    0
+  );
+
+  document.getElementById("ncExercises").textContent =
+    totalExercicios;
+
+  const historico =
+    document.getElementById("ncHistoryList");
+
+  historico.replaceChildren();
+
+  dados.sort((a,b) => b[0].localeCompare(a[0]));
+
+  dados.slice(0,5).forEach(([data,treino]) => {
+
+    const item = document.createElement("div");
+    item.className = "ncHistoryItem";
+
+    const titulo = document.createElement("strong");
+    titulo.textContent = data;
+
+    const grupo = document.createElement("p");
+    grupo.textContent =
+      treino.grupo || "Treino sem grupo muscular";
+
+    item.append(titulo,grupo);
+    historico.appendChild(item);
+
+  });
+
+  if (!dados.length) {
+    historico.textContent =
+      "Ainda não existem treinos registados.";
+  }
+}
+
+function ncPage(pagina) {
+
+  ncStats();
+
+  ncCards.forEach(card =>
+    card.classList.add("ncHidden")
+  );
+
+  document.getElementById("ncDashboard")
+    .classList.add("ncHidden");
+
+  if (pagina === "inicio" ||
+      pagina === "evolucao") {
+
+    document.getElementById("ncDashboard")
+      .classList.remove("ncHidden");
+
+  }
+
+  if (pagina === "calendario") {
+    ncCards[0]?.classList.remove("ncHidden");
+    ncCards[1]?.classList.remove("ncHidden");
+  }
+
+  if (pagina === "treinos") {
+    ncCards[1]?.classList.remove("ncHidden");
+    ncCards[2]?.classList.remove("ncHidden");
+    ncCards[3]?.classList.remove("ncHidden");
+  }
+
+  window.scrollTo(0,0);
+}
+
+const ncGuardarOriginal = guardar;
+
+guardar = function() {
+  ncGuardarOriginal();
+  ncStats();
+};
+
+ncPage("inicio");
+</script>
 </body>
 </html>
