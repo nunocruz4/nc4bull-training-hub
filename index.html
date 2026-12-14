@@ -1178,7 +1178,7 @@ timer.innerHTML = `
   </p>
 `;
 
-treino.prepend(timer);
+document.getElementById("lista").after(timer);
 
 const el = id => document.getElementById(id);
 const chaveTempo = "nc4bull_descanso_segundos";
@@ -1364,5 +1364,19 @@ mostrar();
 
 })();
 </script>
+  <style>
+#ncTimer {
+  position: sticky;
+  bottom: 75px;
+  z-index: 9;
+  margin: 12px 0;
+  box-shadow: 0 0 20px #0009;
+}
+
+#ncClock {
+  font-size: 40px;
+  margin: 8px 0;
+}
+</style>
 </body>
 </html>
