@@ -431,6 +431,15 @@ selecionar(dataSelecionada);
   <button class="full" onclick="exportarBackup()">
     Exportar Backup
   </button>
+ <button class="full" onclick="importarBackup()">
+  Importar Backup
+</button>
+
+<input type="file"
+       id="ficheiroBackup"
+       accept=".json,application/json"
+       style="display:none"
+       onchange="restaurarBackup(event)">
 </div>
 
 <script>
@@ -454,6 +463,60 @@ link.click();
 link.remove();
 
 setTimeout(() => URL.revokeObjectURL(url), 10000);
+}
+ function importarBackup() {
+  document.getElementById("ficheiroBackup").click();
+}
+
+async function restaurarBackup(event) {
+  const ficheiro = event.target.files[0];
+
+  if (!ficheiro) return;
+
+  try {
+    const texto = await ficheiro.text();
+    const dados = JSON.parse(texto);
+
+    if (
+      !dados ||
+      typeof dados !== "object" ||
+      Array.isArray(dados)
+    ) {
+      throw new Error("Formato inválido");
+    }
+
+    const entradas = Object.entries(dados);
+
+    const valido = entradas.every(([data, treino]) =>
+      /^2027-\d{2}-\d{2}$/.test(data) &&
+      treino !== null &&
+      typeof treino === "object" &&
+      !Array.isArray(treino)
+    );
+
+    if (!valido) {
+      throw new Error("Dados incompatíveis");
+    }
+
+    if (!confirm(
+      "Atenção! A importação vai substituir os treinos atuais. Continuar?"
+    )) return;
+
+    localStorage.setItem(
+      "nc4bull_treinos_2027",
+      JSON.stringify(dados)
+    );
+
+    registos = dados;
+    selecionar(dataSelecionada);
+
+    alert("✅ Backup restaurado com sucesso!");
+
+  } catch (erro) {
+    alert("Não foi possível importar o backup.");
+  } finally {
+    event.target.value = "";
+  }
 }
 </script>
 </body>
