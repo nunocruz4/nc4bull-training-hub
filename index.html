@@ -449,9 +449,11 @@ function exportarBackup() {
 
   link.href = url;
   link.download = "NC4BULL_Backup_2027.json";
-  link.click();
+  document.body.appendChild(link);
+link.click();
+link.remove();
 
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+setTimeout(() => URL.revokeObjectURL(url), 10000);
 }
 </script>
 </body>
