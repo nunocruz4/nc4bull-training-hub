@@ -219,7 +219,19 @@ onclick="irHoje()">Ir para hoje</button>
 
 <label>Grupos musculares</label>
 
-<div id="listaMusculos"></div>
+<details id="painelMusculos">
+  <summary>💪 Selecionar grupos musculares</summary>
+
+  <div id="listaMusculos"></div>
+
+  <button
+    type="button"
+    class="full"
+    onclick="fecharMusculos()">
+    ✓ Concluir seleção
+  </button>
+</details>
+
 
 <input id="grupo" type="hidden">
 
@@ -1378,5 +1390,24 @@ mostrar();
   margin: 8px 0;
 }
 </style>
+  <script>
+function fecharMusculos() {
+  const painel = document.getElementById(
+    "painelMusculos"
+  );
+
+  const grupos = document.getElementById(
+    "grupo"
+  ).value;
+
+  painel.open = false;
+
+  painel.querySelector("summary").textContent =
+    grupos
+      ? "💪 " + grupos + " ✏️"
+      : "💪 Selecionar grupos musculares";
+}
+</script>
+
 </body>
 </html>
