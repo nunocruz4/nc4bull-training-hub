@@ -441,31 +441,142 @@ $("livre").classList.toggle("hidden",m!=="livre");
 $("exercicios").classList.toggle("hidden",m!=="exercicios");
 }
 
-function adicionar(e={}){
-const div=document.createElement("div");
-div.className="exercise";
-div.innerHTML=`
-<input class="nome" placeholder="Exercício">
-<div class="row">
-<input class="series" type="number" min="0" placeholder="Séries">
-<input class="reps" placeholder="Reps">
-<input class="carga" type="number" min="0" step="0.5" placeholder="Kg">
-</div>
-<input class="notas" placeholder="Observações">
-<button class="secondary" type="button">Remover</button>`;
-["nome","series","reps","carga","notas"].forEach(c=>
-div.querySelector("."+c).value=e[c]??"");
-div.querySelector("button").onclick=()=>div.remove();
-$("lista").appendChild(div);
+function adicionar(e={}) {
+  const div = document.createElement("div");
+  div.className = "exercise";
+
+  div.innerHTML = `
+    <input class="nome" placeholder="Nome do exercício">
+
+    <div class="seriesLista"></div>
+
+    <button type="button" class="secondary addSerie">
+      + Adicionar série
+    </button>
+
+    <input class="notas"
+      placeholder="Observações do exercício">
+
+    <button type="button" class="secondary removerEx">
+      Remover exercício
+    </button>
+  `;
+
+  div.querySelector(".nome").value = e.nome || "";
+  div.querySelector(".notas").value = e.notas || "";
+
+  const lista = div.querySelector(".seriesLista");
+
+  function adicionarSerie(s={}) {
+    const linha = document.createElement("div");
+    linha.className = "linhaSerie";
+
+    linha.innerHTML = `
+      <span class="numeroSerie"></span>
+
+      <input class="repsSerie"
+        type="number" min="0"
+        placeholder="Reps">
+
+      <input class="pesoSerie"
+        type="number" min="0"
+        step="0.5" placeholder="Kg">
+
+      <input class="feitoSerie"
+        type="checkbox" title="Série concluída">
+
+      <button type="button" class="apagarSerie">
+        ×
+      </button>
+    `;
+
+    linha.querySelector(".repsSerie").value =
+      s.reps ?? "";
+
+    linha.querySelector(".pesoSerie").value =
+      s.peso ?? "";
+
+    linha.querySelector(".feitoSerie").checked =
+      s.feito === true;
+
+    linha.querySelector(".apagarSerie").onclick = () => {
+      linha.remove();
+      numerarSeries();
+    };
+
+    lista.appendChild(linha);
+    numerarSeries();
+  }
+
+  function numerarSeries() {
+    lista.querySelectorAll(".linhaSerie")
+      .forEach((linha, i) => {
+        linha.querySelector(".numeroSerie").textContent =
+          i + 1;
+      });
+  }
+
+  let series = Array.isArray(e.seriesDetalhe)
+    ? e.seriesDetalhe
+    : [];
+
+  if (series.length) {
+    series.forEach(adicionarSerie);
+  } else {
+    for (let i = 0; i < 4; i++) {
+      adicionarSerie();
+    }
+  }
+
+  div.querySelector(".addSerie").onclick = () => {
+    const linhas = lista.querySelectorAll(".linhaSerie");
+    const ultima = linhas[linhas.length - 1];
+
+    adicionarSerie(ultima ? {
+      reps: ultima.querySelector(".repsSerie").value,
+      peso: ultima.querySelector(".pesoSerie").value
+    } : {});
+  };
+
+  div.querySelector(".removerEx").onclick =
+    () => div.remove();
+
+  document.getElementById("lista").appendChild(div);
 }
 
-function exerciciosAtuais(){
-return [...document.querySelectorAll(".exercise")].map(div=>{
-const r={};
-["nome","series","reps","carga","notas"].forEach(c=>
-r[c]=div.querySelector("."+c).value);
-return r;
-}).filter(e=>Object.values(e).some(v=>String(v).trim()));
+function exerciciosAtuais() {
+  return [...document.querySelectorAll(".exercise")]
+    .map(div => {
+
+      const seriesDetalhe = [
+        ...div.querySelectorAll(".linhaSerie")
+      ].map(linha => ({
+        reps: linha.querySelector(".repsSerie").value,
+        peso: linha.querySelector(".pesoSerie").value,
+        feito: linha.querySelector(".feitoSerie").checked
+      }));
+
+      const cargas = seriesDetalhe
+        .map(s => Number(s.peso))
+        .filter((n, i) =>
+          seriesDetalhe[i].peso !== "" &&
+          Number.isFinite(n)
+        );
+
+      return {
+        nome: div.querySelector(".nome").value,
+        notas: div.querySelector(".notas").value,
+
+        seriesDetalhe,
+
+        // Compatibilidade com o histórico anterior
+        series: String(seriesDetalhe.length),
+        reps: seriesDetalhe.map(s => s.reps).join("/"),
+        carga: cargas.length
+          ? String(Math.max(...cargas))
+          : ""
+      };
+    });
 }
 
 function guardar(){
