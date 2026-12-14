@@ -78,6 +78,32 @@ small,.muted{color:#aaa}
 }
 </style>
 
+  <style>
+#listaMusculos {
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:9px;
+  margin:15px 0;
+}
+
+.musculo {
+  background:#303039;
+  border:1px solid #555;
+  padding:13px 8px;
+  border-radius:12px;
+  text-align:center;
+  font-size:13px;
+  cursor:pointer;
+}
+
+.musculo.ativo {
+  background:#e11b36;
+  border-color:#ff647c;
+  color:white;
+  font-weight:bold;
+}
+</style>
+
 </head>
 <body>
 
@@ -154,8 +180,20 @@ onclick="irHoje()">Ir para hoje</button>
 <label>Data</label>
 <input type="date" id="data">
 
-<label>Grupo muscular</label>
-<input id="grupo" placeholder="Ex.: Bíceps / Tríceps">
+<label>Grupos musculares</label>
+
+<div id="listaMusculos"></div>
+
+<input id="grupo" type="hidden">
+
+<div class="row">
+  <input id="novoMusculo"
+    placeholder="Outro grupo muscular">
+
+  <button type="button" onclick="adicionarMusculo()">
+    +
+  </button>
+</div>
 
 <h3>📋 Copiar treino anterior</h3>
 <select id="copiarDe">
@@ -634,6 +672,106 @@ e.target.value=selecionado;return;
 selecionar(e.target.value);atualizar();
 });
 
+  const musculosBase = [
+  "Peito",
+  "Costas",
+  "Ombros",
+  "Trapézio",
+  "Bíceps",
+  "Tríceps",
+  "Antebraço",
+  "Quadríceps",
+  "Isquiotibiais",
+  "Glúteos",
+  "Adutores",
+  "Abdutores",
+  "Gémeos",
+  "Abdominais",
+  "Cardio",
+  "Descanso"
+];
+
+let musculos = [...musculosBase];
+
+function desenharMusculos() {
+  const area = $("listaMusculos");
+  const selecionados = $("grupo").value
+    .split("/")
+    .map(x => x.trim())
+    .filter(Boolean);
+
+  area.replaceChildren();
+
+  musculos.forEach(nome => {
+    const botao = document.createElement("button");
+
+    botao.type = "button";
+    botao.className = "musculo";
+    botao.textContent = nome;
+
+    const ativo = selecionados.includes(nome);
+
+    botao.classList.toggle("ativo", ativo);
+    botao.setAttribute("aria-pressed", String(ativo));
+
+    botao.onclick = () => {
+      let lista = $("grupo").value
+        .split("/")
+        .map(x => x.trim())
+        .filter(Boolean);
+
+      if (lista.includes(nome)) {
+        lista = lista.filter(x => x !== nome);
+      } else {
+        if (nome === "Descanso") {
+          lista = ["Descanso"];
+        } else {
+          lista = lista.filter(x => x !== "Descanso");
+          lista.push(nome);
+        }
+      }
+
+      $("grupo").value = lista.join(" / ");
+      desenharMusculos();
+    };
+
+    area.appendChild(botao);
+  });
+}
+
+function adicionarMusculo() {
+  const nome = $("novoMusculo").value.trim();
+
+  if (!nome) return;
+
+  if (!musculos.some(
+    x => x.toLowerCase() === nome.toLowerCase()
+  )) {
+    musculos.push(nome);
+  }
+
+  $("novoMusculo").value = "";
+  desenharMusculos();
+}
+
+const selecionarOriginal = selecionar;
+
+selecionar = function(data) {
+  selecionarOriginal(data);
+
+  const guardados = $("grupo").value
+    .split("/")
+    .map(x => x.trim())
+    .filter(Boolean);
+
+  guardados.forEach(nome => {
+    if (!musculos.includes(nome)) {
+      musculos.push(nome);
+    }
+  });
+
+  desenharMusculos();
+};
 selecionar(selecionado);
 pagina("inicio");
 </script>
