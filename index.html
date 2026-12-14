@@ -425,7 +425,34 @@ document.getElementById("data")
 selecionar(dataSelecionada);
 
 </script>
-💾 Cópia de segurança
-Exportar Backup
+<div class="card">
+  <h2>💾 Cópia de segurança</h2>
+
+  <button class="full" onclick="exportarBackup()">
+    Exportar Backup
+  </button>
+</div>
+
+<script>
+function exportarBackup() {
+  const dados = localStorage.getItem(
+    "nc4bull_treinos_2027"
+  ) || "{}";
+
+  const ficheiro = new Blob(
+    [dados],
+    {type: "application/json"}
+  );
+
+  const url = URL.createObjectURL(ficheiro);
+  const link = document.createElement("a");
+
+  link.href = url;
+  link.download = "NC4BULL_Backup_2027.json";
+  link.click();
+
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+</script>
 </body>
 </html>
